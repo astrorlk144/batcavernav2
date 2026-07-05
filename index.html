@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>BATCAVERNA — Medrado v1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#0f1109;
+  --bg-2:#141710;
+  --panel:#1a1e14;
+  --panel-2:#20261a;
+  --line:#333a26;
+  --gold:#c9a227;
+  --gold-2:#e6c34a;
+  --gold-dim:#7a651c;
+  --red:#9a2323;
+  --red-2:#c73a3a;
+  --green:#4c7a30;
+  --text:#eae6d6;
+  --muted:#9aa085;
+  --muted-2:#666d52;
+  --font-display:'Oswald',sans-serif;
+  --font-body:'Inter',sans-serif;
+  --font-mono:'Share Tech Mono',monospace;
+  --radius:6px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:var(--font-body);}
+body{
+  background-image:
+    radial-gradient(circle at 20% 10%, rgba(201,162,39,0.05), transparent 40%),
+    repeating-linear-gradient(135deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 26px);
+  min-height:100vh;
+  padding-bottom:86px;
+}
+::selection{background:var(--gold);color:#141710;}
+h1,h2,h3,.display{font-family:var(--font-display);letter-spacing:.03em;text-transform:uppercase;}
+.mono{font-family:var(--font-mono);}
+a{color:var(--gold-2);}
+
+/* ---------- HUD TOPO ---------- */
+.hud{
+  position:sticky;top:0;z-index:40;
+  background:linear-gradient(180deg, #171a10 0%, #12140d 100%);
+  border-bottom:2px solid var(--gold-dim);
+  padding:10px 14px 8px;
+}
+.hud-top{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+.brand{display:flex;flex-direction:column;line-height:1;}
+.brand .b1{font-family:var(--font-display);font-size:19px;font-weight:700;color:var(--gold-2);letter-spacing:.06em;}
+.brand .b2{font-size:9px;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;margin-top:2px;}
+.patente-chip{
+  display:flex;align-items:center;gap:8px;background:var(--panel-2);
+  border:1px solid var(--gold-dim);border-radius:20px;padding:5px 12px 5px 6px;
+}
+.patente-insignia{width:22px;height:22px;flex-shrink:0;}
+.patente-info{line-height:1.1;}
+.patente-info .p-nome{font-family:var(--font-display);font-size:11px;color:var(--gold-2);text-transform:uppercase;letter-spacing:.04em;}
+.patente-info .p-q{font-size:9px;color:var(--muted);font-family:var(--font-mono);}
+.hud-bar{margin-top:9px;}
+.hud-bar-track{height:5px;background:#000;border:1px solid var(--line);border-radius:3px;overflow:hidden;}
+.hud-bar-fill{height:100%;background:linear-gradient(90deg,var(--gold-dim),var(--gold-2));transition:width .5s ease;}
+.hud-bar-label{display:flex;justify-content:space-between;font-size:9px;color:var(--muted);margin-top:3px;font-family:var(--font-mono);letter-spacing:.03em;}
+
+.concurso-select-wrap{margin-top:9px;}
+select.concurso-select{
+  width:100%;background:var(--panel-2);color:var(--gold-2);border:1px solid var(--gold-dim);
+  border-radius:var(--radius);padding:8px 10px;font-family:var(--font-display);font-size:12px;
+  letter-spacing:.04em;text-transform:uppercase;appearance:none;
+}
+
+/* ---------- CONTEÚDO ---------- */
+.view{padding:14px;max-width:640px;margin:0 auto;animation:fadeIn .35s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+.section-title{display:flex;align-items:center;gap:8px;margin:4px 0 12px;}
+.section-title .bar{width:3px;height:16px;background:var(--gold);}
+.section-title h2{font-size:15px;margin:0;color:var(--text);}
+.subtle{color:var(--muted);font-size:12px;line-height:1.5;}
+
+.card{
+  background:linear-gradient(180deg,var(--panel) 0%, var(--bg-2) 100%);
+  border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px;margin-bottom:12px;position:relative;overflow:hidden;
+  transition:transform .2s ease, border-color .2s ease;
+}
+.card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gold-dim);}
+.card.done{border-color:var(--green);opacity:.7;}
+.card.done:before{background:var(--green);}
+.card.alerta:before{background:var(--red-2);}
+
+.mission-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
+.mission-badge{
+  font-family:var(--font-display);font-size:10px;letter-spacing:.06em;text-transform:uppercase;
+  background:var(--panel-2);border:1px solid var(--gold-dim);color:var(--gold-2);
+  padding:3px 8px;border-radius:3px;display:inline-block;margin-bottom:6px;
+}
+.mission-title{font-family:var(--font-display);font-size:15px;color:var(--text);margin:2px 0 4px;text-transform:none;letter-spacing:.01em;}
+.mission-topico{font-size:12px;color:var(--muted);margin-bottom:8px;}
+.mission-meta{display:flex;gap:14px;font-size:11px;color:var(--muted);font-family:var(--font-mono);margin-bottom:10px;}
+.mission-meta b{color:var(--gold-2);}
+.btn{
+  font-family:var(--font-display);letter-spacing:.05em;text-transform:uppercase;font-size:11px;
+  border:1px solid var(--gold-dim);background:var(--panel-2);color:var(--gold-2);
+  padding:9px 14px;border-radius:4px;cursor:pointer;transition:all .15s ease;
+}
+.btn:hover{background:var(--gold-dim);color:#0f1109;}
+.btn.primary{background:var(--gold);color:#0f1109;border-color:var(--gold);}
+.btn.primary:hover{background:var(--gold-2);}
+.btn.ghost{background:transparent;}
+.btn.danger{border-color:var(--red-2);color:var(--red-2);}
+.btn.danger:hover{background:var(--red-2);color:#fff;}
+.btn.full{width:100%;}
+.btn[disabled]{opacity:.4;cursor:default;}
+.row{display:flex;gap:8px;flex-wrap:wrap;}
+
+.alerta-cobranca{
+  background:linear-gradient(90deg, rgba(154,35,35,.25), rgba(154,35,35,.05));
+  border:1px solid var(--red-2);border-radius:var(--radius);padding:12px 14px;margin-bottom:14px;
+  font-size:12px;line-height:1.55;
+}
+.alerta-cobranca b{color:#ff8f8f;font-family:var(--font-display);letter-spacing:.03em;}
+
+/* tabs edital */
+.tabs-materia{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+.tab-materia{
+  font-size:11px;font-family:var(--font-display);letter-spacing:.03em;text-transform:uppercase;
+  padding:6px 10px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--muted);cursor:pointer;
+}
+.tab-materia.active{background:var(--gold-dim);color:#0f1109;border-color:var(--gold-dim);}
+.topico-item{display:flex;align-items:center;gap:10px;padding:9px 6px;border-bottom:1px solid var(--line);font-size:13px;}
+.topico-item:last-child{border-bottom:none;}
+.topico-num{font-family:var(--font-mono);font-size:11px;color:var(--gold-dim);width:22px;flex-shrink:0;}
+.topico-check{width:16px;height:16px;flex-shrink:0;border-radius:50%;border:1.5px solid var(--muted-2);}
+.topico-check.on{background:var(--green);border-color:var(--green);}
+.topico-nome{flex:1;}
+.topico-nome.done{color:var(--muted-2);text-decoration:line-through;}
+.edital-header{background:var(--panel-2);border:1px solid var(--gold-dim);border-radius:var(--radius);padding:14px;margin-bottom:14px;}
+.edital-header .en{font-family:var(--font-display);font-size:18px;color:var(--gold-2);}
+.edital-header .es{font-size:11px;color:var(--muted);margin-top:4px;}
+.materia-block{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;margin-bottom:10px;}
+.materia-block h3{font-size:12px;color:var(--gold-2);margin:0 0 4px;display:flex;justify-content:space-between;}
+.materia-block h3 span.pct{font-family:var(--font-mono);color:var(--muted);font-size:11px;}
+
+/* cronometro */
+.crono-wrap{display:flex;flex-direction:column;align-items:center;padding:18px 0 8px;}
+.crono-svg{width:220px;height:220px;}
+.crono-time{font-family:var(--font-mono);font-size:15px;fill:var(--text);}
+.crono-select{width:100%;margin-bottom:14px;background:var(--panel-2);color:var(--text);border:1px solid var(--line);border-radius:var(--radius);padding:9px;font-family:var(--font-body);font-size:13px;}
+.log-item{display:flex;justify-content:space-between;font-size:12px;padding:8px 0;border-bottom:1px solid var(--line);}
+.log-item .lm{color:var(--gold-2);}
+.log-item .ld{color:var(--muted);font-family:var(--font-mono);}
+
+/* questoes */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.form-grid.full{grid-template-columns:1fr;}
+label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:4px;font-family:var(--font-display);}
+input[type=number], select.field{
+  width:100%;background:var(--panel-2);border:1px solid var(--line);color:var(--text);
+  border-radius:var(--radius);padding:9px;font-family:var(--font-mono);font-size:14px;
+}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:14px 0;}
+.stat-box{background:var(--panel-2);border:1px solid var(--line);border-radius:var(--radius);padding:10px;text-align:center;}
+.stat-box .sv{font-family:var(--font-mono);font-size:20px;color:var(--gold-2);}
+.stat-box .sl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-top:2px;}
+.stat-box.ok .sv{color:#7dbb5c;}
+.stat-box.bad .sv{color:var(--red-2);}
+table.tbl{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px;}
+table.tbl th{text-align:left;color:var(--muted);font-size:10px;text-transform:uppercase;padding:6px 4px;border-bottom:1px solid var(--gold-dim);font-family:var(--font-display);letter-spacing:.03em;}
+table.tbl td{padding:7px 4px;border-bottom:1px solid var(--line);}
+
+/* ranking */
+.rank-item{display:flex;align-items:center;gap:12px;padding:10px 8px;border-bottom:1px solid var(--line);}
+.rank-item.current{background:rgba(201,162,39,0.09);border-radius:var(--radius);border-bottom:1px solid var(--gold-dim);}
+.rank-item.reached .rn{color:#7dbb5c;}
+.rank-icon{width:26px;height:26px;flex-shrink:0;}
+.rank-name{font-family:var(--font-display);font-size:13px;letter-spacing:.03em;flex:1;}
+.rank-q{font-family:var(--font-mono);font-size:11px;color:var(--muted);}
+
+.chart-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin-bottom:14px;}
+.chart-card h3{font-size:12px;color:var(--gold-2);margin:0 0 10px;text-transform:uppercase;letter-spacing:.04em;font-family:var(--font-display);}
+
+/* nav inferior */
+.navbar{
+  position:fixed;bottom:0;left:0;right:0;z-index:50;
+  background:#131610;border-top:2px solid var(--gold-dim);
+  display:flex;justify-content:space-around;padding:6px 2px 8px;
+}
+.nav-item{
+  display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--muted-2);
+  background:none;border:none;cursor:pointer;flex:1;padding:5px 0;transition:color .2s;
+}
+.nav-item svg{width:20px;height:20px;stroke:var(--muted-2);fill:none;stroke-width:1.6;transition:stroke .2s;}
+.nav-item span{font-family:var(--font-display);font-size:8.5px;text-transform:uppercase;letter-spacing:.03em;}
+.nav-item.active{color:var(--gold-2);}
+.nav-item.active svg{stroke:var(--gold-2);}
+
+.toast{
+  position:fixed;bottom:92px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--panel-2);border:1px solid var(--gold);color:var(--gold-2);
+  padding:10px 18px;border-radius:20px;font-size:12px;font-family:var(--font-display);letter-spacing:.03em;
+  opacity:0;transition:all .3s ease;z-index:99;pointer-events:none;text-align:center;max-width:80%;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+.frase-cobranca{font-size:11px;color:var(--muted);font-style:italic;text-align:center;margin:16px 0 6px;padding:0 20px;}
+</style>
+</head>
+<body>
+
+<div class="hud">
+  <div class="hud-top">
+    <div class="brand">
+      <div class="b1">BATCAVERNA</div>
+      <div class="b2">Medrado v1 · Quartel-General de Estudos</div>
+    </div>
+    <div class="patente-chip" id="patenteChip"></div>
+  </div>
+  <div class="hud-bar">
+    <div class="hud-bar-track"><div class="hud-bar-fill" id="patenteBarFill" style="width:0%"></div></div>
+    <div class="hud-bar-label"><span id="patenteBarLabel">—</span><span id="patenteBarNext">—</span></div>
+  </div>
+  <div class="concurso-select-wrap">
+    <select class="concurso-select" id="concursoSelect"></select>
+  </div>
+</div>
+
+<div id="app" class="view"></div>
+
+<div class="toast" id="toast"></div>
+
+<div class="navbar" id="navbar">
+  <button class="nav-item" data-view="missoes"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Missões</span></button>
+  <button class="nav-item" data-view="edital"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>Edital</span></button>
+  <button class="nav-item" data-view="crono"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6M12 2v3"/></svg><span>Cronô</span></button>
+  <button class="nav-item" data-view="questoes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 1 1 4.5 2.6c-.7.4-1.59 1-1.59 2.4M12 17h.01"/></svg><span>Questões</span></button>
+  <button class="nav-item" data-view="ranking"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 6.6L21 9l-5 4.3L17.6 21 12 17l-5.6 4 1.6-7.7L3 9l6.6-.4z"/></svg><span>Ranking</span></button>
+  <button class="nav-item" data-view="painel"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg><span>Painel</span></button>
+</div>
+
+<script>
+/* =====================================================================
+   BATCAVERNA — MEDRADO v1
+   Base de dados dos editais + lógica do quartel de estudos
+===================================================================== */
+
+const RANKS = [
+  {nome:"Recruta", min:0},
+  {nome:"Soldado", min:25},
+  {nome:"Cabo", min:100},
+  {nome:"Terceiro-Sargento", min:500},
+  {nome:"Segundo-Sargento", min:1100},
+  {nome:"Primeiro-Sargento", min:1600},
+  {nome:"Subtenente", min:2200},
+  {nome:"Aspirante", min:3600},
+  {nome:"Tenente", min:4200},
+  {nome:"Capitão", min:5000},
+  {nome:"Major", min:6700},
+  {nome:"Tenente-Coronel", min:8500},
+  {nome:"Coronel", min:12600},
+  // limite final (não pedido, mas fecha a escala com folga)
+  {nome:"General de Divisão", min:17000}
+];
+
+function T(nome, tempo){ return {nome, tempo}; }
+
+const CONCURSOS = {
+  soldado:{
+    nome:"Soldado PMBA", corte:75, meta:20,
+    materias:{
+      portugues:{nome:"Português", cor:"#c9a227", topicos:[
+        "Interpretação de Texto","Tipologia Textual","Ortografia Oficial","Coesão Textual",
+        "Tempos e Modos Verbais","Sintaxe (Coordenação/Subordinação)","Concordância","Regência","Crase","Colocação Pronominal"
+      ], tempo:30},
+      rlm:{nome:"RLM", topicos:[
+        "Lógica de Argumentação","Proposições","Tabelas-Verdade","Equivalências e Negações","Conjuntos","Análise Combinatória","Probabilidade"
+      ], tempo:45},
+      constitucional:{nome:"Direito Constitucional", topicos:[
+        "Princípios Fundamentais","Artigo 5º — Direitos Individuais","Direitos Sociais e Nacionalidade","Organização do Estado","Administração Pública","Artigo 144 — Segurança Pública"
+      ], tempo:40},
+      historia:{nome:"História do Brasil", topicos:[
+        "Brasil Colônia: Descobrimento (1500)","Administração Colonial e Ciclo do Açúcar","União Ibérica e Invasões Estrangeiras",
+        "Mineração e Século XVIII","Independência do Brasil (1822)","Primeiro Reinado","Período Regencial","Segundo Reinado",
+        "República Velha","Era Vargas","República Populista","Ditadura Militar (1964-1985)","Nova República"
+      ], tempo:30},
+      geografia:{nome:"Geografia do Brasil", topicos:[
+        "Relevo Brasileiro","Clima do Brasil","Hidrografia","Vegetação e Biomas","População e Demografia","Urbanização","Regiões Brasileiras","Economia e Agropecuária","Geopolítica e Fronteiras"
+      ], tempo:30},
+      informatica:{nome:"Informática", topicos:[
+        "Hardware e Software","Sistema Operacional Windows","Editor de Texto (Word)","Planilhas (Excel)","Internet e Navegadores","Segurança da Informação","Redes de Computadores"
+      ], tempo:30},
+      administrativo:{nome:"Direito Administrativo", topicos:[
+        "Conceitos e Princípios","Atos Administrativos","Poderes Administrativos","Organização Administrativa","Licitações","Servidores Públicos","Responsabilidade Civil do Estado"
+      ], tempo:40},
+      penal:{nome:"Direito Penal", topicos:[
+        "Teoria Geral do Crime","Tipicidade, Ilicitude e Culpabilidade","Crimes contra a Pessoa","Crimes contra o Patrimônio","Crimes contra a Administração Pública","Aplicação da Pena"
+      ], tempo:40},
+      dh:{nome:"Direitos Humanos", topicos:[
+        "Declaração Universal dos Direitos Humanos","Direitos Humanos e Atuação Policial","Uso Progressivo da Força","Sistema Interamericano de Direitos Humanos"
+      ], tempo:25},
+      racial:{nome:"Igualdade Racial e de Gênero", topicos:[
+        "Estatuto da Igualdade Racial","Lei Maria da Penha","Feminicídio e Violência de Gênero","Políticas de Diversidade e Inclusão"
+      ], tempo:25},
+      penalmilitar:{nome:"Direito Penal Militar", topicos:[
+        "Conceito de Crime Militar","Crimes contra a Autoridade e Disciplina Militar","Crimes contra o Serviço Militar","Crimes contra o Dever Militar"
+      ], tempo:35}
+    }
+  },
+  cfo:{
+    nome:"CFO PMBA", corte:80, meta:30,
+    materias:{
+      constitucional:{nome:"Direito Constitucional Avançado", topicos:[
+        "Teoria da Constituição","Poder Constituinte","Direitos e Garantias Fundamentais","Remédios Constitucionais",
+        "Organização dos Poderes","Controle de Constitucionalidade","Segurança Pública (Art. 144)","Defesa do Estado e Instituições Democráticas"
+      ], tempo:45},
+      administrativo:{nome:"Direito Administrativo", topicos:[
+        "Princípios da Administração Pública","Atos Administrativos","Poderes Administrativos","Nova Lei de Licitações (14.133/21)",
+        "Contratos Administrativos","Servidores Públicos","Responsabilidade Civil do Estado","Controle da Administração"
+      ], tempo:45},
+      penal:{nome:"Direito Penal", topicos:[
+        "Teoria do Crime","Tipicidade, Ilicitude e Culpabilidade","Crimes contra a Pessoa","Crimes contra o Patrimônio","Crimes contra a Administração Pública","Penas e sua Aplicação"
+      ], tempo:40},
+      processualpenal:{nome:"Direito Processual Penal", topicos:[
+        "Inquérito Policial","Ação Penal","Prisão e Liberdade Provisória","Teoria Geral da Prova","Sistema de Recursos"
+      ], tempo:40},
+      penalmilitar:{nome:"Direito Penal Militar", topicos:[
+        "Crime Militar — Conceito e Classificação","Crimes contra a Autoridade e Disciplina Militar","Crimes contra o Serviço Militar"
+      ], tempo:35},
+      processualmilitar:{nome:"Direito Processual Penal Militar", topicos:[
+        "Inquérito Policial Militar (IPM)","Processo Judiciário Militar","Recursos na Justiça Militar"
+      ], tempo:35},
+      dh:{nome:"Direitos Humanos", topicos:[
+        "Declaração Universal dos Direitos Humanos","Sistema Interamericano de Direitos Humanos","Uso da Força e Direitos Humanos","Proteção de Grupos Vulneráveis"
+      ], tempo:30},
+      legislacaobahia:{nome:"Legislação Institucional da Bahia", topicos:[
+        "Lei 7.990/01 — Estatuto dos Policiais e Bombeiros Militares da Bahia","Lei 13.201/14 — Organização Básica da PMBA"
+      ], tempo:35}
+    }
+  },
+  espcex:{
+    nome:"EsPCEx", corte:80, meta:25,
+    materias:{
+      matematica1:{nome:"Matemática I", topicos:[
+        "Conjuntos Numéricos","Funções (Afim, Quadrática, Exponencial, Log)","Equações e Inequações","Logaritmos","Progressões (PA/PG)","Polinômios"
+      ], tempo:50},
+      matematica2:{nome:"Matemática II", topicos:[
+        "Geometria Plana","Geometria Espacial","Trigonometria no Triângulo","Trigonometria — Ciclo e Funções"
+      ], tempo:50},
+      matematica3:{nome:"Matemática III", topicos:[
+        "Análise Combinatória","Probabilidade","Matrizes e Determinantes","Sistemas Lineares","Geometria Analítica"
+      ], tempo:50},
+      fisica:{nome:"Física", topicos:[
+        "Mecânica — Cinemática","Mecânica — Dinâmica e Estática","Termologia","Óptica Geométrica","Ondulatória","Eletricidade"
+      ], tempo:45},
+      quimica:{nome:"Química", topicos:[
+        "Química Geral e Estrutura Atômica","Físico-Química (Termoquímica, Cinética, Equilíbrio)","Química Orgânica"
+      ], tempo:40},
+      portugues:{nome:"Português e Literatura", topicos:[
+        "Interpretação de Texto","Gramática Normativa","Escolas Literárias Brasileiras"
+      ], tempo:35},
+      historia:{nome:"História", topicos:[
+        "História Geral","História do Brasil"
+      ], tempo:35},
+      geografia:{nome:"Geografia", topicos:[
+        "Geografia Geral","Geografia do Brasil"
+      ], tempo:35},
+      ingles:{nome:"Inglês", topicos:[
+        "Gramática Básica","Interpretação de Texto em Inglês"
+      ], tempo:30}
+    }
+  },
+  esa:{
+    nome:"ESA", corte:75, meta:20,
+    materias:{
+      matematica:{nome:"Matemática", topicos:[
+        "Conjuntos Numéricos","Funções","Geometria Plana e Espacial","Trigonometria","Estatística Básica"
+      ], tempo:40},
+      portugues:{nome:"Português Gramatical", topicos:[
+        "Ortografia","Morfologia (Classes de Palavras)","Sintaxe","Interpretação de Texto","Redação Oficial"
+      ], tempo:30},
+      historia:{nome:"História do Brasil", topicos:[
+        "Brasil Colônia","Brasil Império","Brasil República"
+      ], tempo:30},
+      geografia:{nome:"Geografia", topicos:[
+        "Geografia do Brasil","Geopolítica"
+      ], tempo:30},
+      ingles:{nome:"Inglês", topicos:[
+        "Gramática Básica","Interpretação de Texto"
+      ], tempo:25},
+      redacao:{nome:"Redação", topicos:[
+        "Estrutura Dissertativa-Argumentativa","Coesão e Coerência Textual"
+      ], tempo:35}
+    }
+  }
+};
+
+const FRASES_COBRANCA = [
+  "Enquanto você hesita, alguém já terminou a lista de exercícios. Levante e estude.",
+  "Aprovação não é sorte. É disciplina repetida todos os dias sem desculpa.",
+  "Cada questão que você não faz hoje é uma vaga que você entrega de bandeja.",
+  "Ninguém vai lembrar do dia que você descansou. Vão lembrar do resultado.",
+  "O edital não perdoa quem estudou 'quando desse tempo'.",
+  "Sua concorrência está estudando agora. E você, o que está fazendo?",
+  "Fardar não é sobre força física. É sobre quem foi disciplinado o suficiente para chegar até aqui.",
+  "Fraco é quem sabe o que precisa fazer e não faz. Não seja fraco.",
+];
+
+/* ===================== ESTADO / STORAGE ===================== */
+let STATE = {
+  concurso: "esa",
+  progresso: {},        // progresso[concurso][materia] = índice do próximo tópico
+  missoesFeitas: {},    // missoesFeitas["YYYY-MM-DD"] = [bool,bool,bool,bool]
+  logsEstudo: [],        // {data, materia, materiaNome, minutos}
+  logsQuestoes: [],      // {data, materia, materiaNome, total, acertos}
+  crono: {rodando:false, materia:null, inicio:null, acumulado:0}
+};
+
+async function carregarEstado(){
+  try{
+    const r = await window.storage.get('batcaverna_state_v1', false);
+    if(r && r.value){ STATE = Object.assign(STATE, JSON.parse(r.value)); }
+  }catch(e){ /* primeira vez, sem dados ainda */ }
+}
+let salvarTimeout=null;
+function salvarEstado(){
+  clearTimeout(salvarTimeout);
+  salvarTimeout = setTimeout(async ()=>{
+    try{ await window.storage.set('batcaverna_state_v1', JSON.stringify(STATE), false); }
+    catch(e){ console.error('erro ao salvar', e); }
+  }, 250);
+}
+
+function hojeStr(){ return new Date().toISOString().slice(0,10); }
+function totalQuestoes(){
+  return STATE.logsQuestoes.reduce((s,l)=>s+Number(l.total||0),0);
+}
+function totalAcertos(){
+  return STATE.logsQuestoes.reduce((s,l)=>s+Number(l.acertos||0),0);
+}
+function patenteAtual(){
+  const q = totalQuestoes();
+  let atual = RANKS[0], prox=RANKS[1];
+  for(let i=0;i<RANKS.length;i++){
+    if(q >= RANKS[i].min) atual = RANKS[i];
+  }
+  const idx = RANKS.indexOf(atual);
+  prox = RANKS[idx+1] || null;
+  return {atual, prox, q};
+}
+
+/* ===================== ÍCONE DE PATENTE (SVG) ===================== */
+function svgInsignia(nivel){
+  // nivel 0..N define quantidade de "galões" (chevrons) desenhados
+  const chevrons = Math.min(5, Math.max(1, Math.ceil((nivel+1)/2.6)));
+  let paths='';
+  for(let i=0;i<chevrons;i++){
+    const y = 4 + i*4.2;
+    paths += `<path d="M3 ${y+6} L11 ${y} L19 ${y+6}" stroke="#c9a227" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+  }
+  return `<svg class="patente-insignia" viewBox="0 0 22 22">${paths}</svg>`;
+}
+
+/* ===================== MISSÕES DO DIA ===================== */
+function materiasDoConcurso(cid){
+  return Object.keys(CONCURSOS[cid].materias);
+}
+function proximoTopicoIndex(cid, mid){
+  STATE.progresso[cid] = STATE.progresso[cid]||{};
+  return STATE.progresso[cid][mid]||0;
+}
+function avancarTopico(cid, mid){
+  STATE.progresso[cid] = STATE.progresso[cid]||{};
+  const mat = CONCURSOS[cid].materias[mid];
+  const atual = STATE.progresso[cid][mid]||0;
+  STATE.progresso[cid][mid] = Math.min(atual+1, mat.topicos.length);
+  salvarEstado();
+}
+function missoesDeHoje(){
+  const cid = STATE.concurso;
+  const materias = materiasDoConcurso(cid);
+  const dia = Math.floor(Date.now()/86400000);
+  const n = materias.length;
+  const escolhidas = [];
+  for(let i=0;i<4 && i<n;i++){
+    escolhidas.push(materias[(dia*4+i) % n]);
+  }
+  return escolhidas.map(mid=>{
+    const mat = CONCURSOS[cid].materias[mid];
+    const idx = proximoTopicoIndex(cid, mid) % mat.topicos.length;
+    return {mid, matNome:mat.nome, topico:mat.topicos[idx], idx, tempo:mat.tempo};
+  });
+}
+
+/* ===================== NAVEGAÇÃO ===================== */
+let VIEW_ATUAL = 'missoes';
+function irPara(v){
+  VIEW_ATUAL = v;
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active', b.dataset.view===v));
+  render();
+}
+document.getElementById('navbar').addEventListener('click', e=>{
+  const btn = e.target.closest('.nav-item'); if(!btn) return;
+  irPara(btn.dataset.view);
+});
+
+function mostrarToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._tm);
+  t._tm = setTimeout(()=>t.classList.remove('show'), 2600);
+}
+
+/* ===================== RENDER HUD ===================== */
+function renderHUD(){
+  const sel = document.getElementById('concursoSelect');
+  sel.innerHTML = Object.keys(CONCURSOS).map(cid=>
+    `<option value="${cid}" ${cid===STATE.concurso?'selected':''}>${CONCURSOS[cid].nome} — corte ${CONCURSOS[cid].corte}%</option>`
+  ).join('');
+  sel.onchange = ()=>{ STATE.concurso = sel.value; salvarEstado(); render(); };
+
+  const {atual, prox, q} = patenteAtual();
+  const idx = RANKS.indexOf(atual);
+  document.getElementById('patenteChip').innerHTML =
+    svgInsignia(idx) +
+    `<div class="patente-info"><div class="p-nome">${atual.nome}</div><div class="p-q">${q} questões</div></div>`;
+
+  const faixaMax = prox ? prox.min : atual.min;
+  const faixaMin = atual.min;
+  const pct = prox ? Math.min(100, Math.round(((q-faixaMin)/(faixaMax-faixaMin))*100)) : 100;
+  document.getElementById('patenteBarFill').style.width = pct+'%';
+  document.getElementById('patenteBarLabel').textContent = `${atual.nome.toUpperCase()}`;
+  document.getElementById('patenteBarNext').textContent = prox ? `faltam ${prox.min-q} p/ ${prox.nome}` : 'patente máxima alcançada';
+}
+
+/* ===================== RENDER: MISSÕES ===================== */
+function renderMissoes(){
+  const cid = STATE.concurso;
+  const hoje = hojeStr();
+  STATE.missoesFeitas[hoje] = STATE.missoesFeitas[hoje] || [false,false,false,false];
+  const feitas = STATE.missoesFeitas[hoje];
+  const missoes = missoesDeHoje();
+  const restantes = feitas.filter(f=>!f).length;
+
+  const frase = FRASES_COBRANCA[new Date().getDate() % FRASES_COBRANCA.length];
+
+  let html = `
+    <div class="section-title"><div class="bar"></div><h2>Missões de Hoje — ${CONCURSOS[cid].nome}</h2></div>
+  `;
+  if(restantes>0){
+    html += `<div class="alerta-cobranca"><b>ATENÇÃO, RECRUTA:</b> ${restantes} de 4 missões ainda não foram cumpridas hoje. O edital não espera. Sente e execute.</div>`;
+  } else {
+    html += `<div class="card" style="border-color:var(--green)"><div class="mission-title" style="color:#7dbb5c">✓ Todas as 4 missões de hoje cumpridas. Descanso ganho — não abusado.</div></div>`;
+  }
+
+  missoes.forEach((m, i)=>{
+    const feita = feitas[i];
+    html += `
+    <div class="card ${feita?'done':''}">
+      <div class="mission-head">
+        <div>
+          <div class="mission-badge">Missão ${i+1} · ${m.matNome}</div>
+          <div class="mission-title">${m.topico}</div>
+          <div class="mission-topico">Tópico ${m.idx+1} da sequência de ${m.matNome}.</div>
+        </div>
+      </div>
+      <div class="mission-meta"><span>Tempo mínimo: <b>${m.tempo} min</b></span></div>
+      <div class="row">
+        <button class="btn ${feita?'ghost':'primary'}" data-cumprir="${i}" data-mid="${m.mid}">${feita?'Cumprida ✓':'Marcar como cumprida'}</button>
+        <button class="btn ghost" data-cronoir="${m.mid}">Ir cronometrar</button>
+      </div>
+    </div>`;
+  });
+
+  html += `<div class="frase-cobranca">"${frase}"</div>`;
+  document.getElementById('app').innerHTML = html;
+
+  document.querySelectorAll('[data-cumprir]').forEach(btn=>{
+    btn.onclick = ()=>{
+      const i = Number(btn.dataset.cumprir);
+      const mid = btn.dataset.mid;
+      const jaFeita = STATE.missoesFeitas[hoje][i];
+      if(!jaFeita){
+        STATE.missoesFeitas[hoje][i] = true;
+        avancarTopico(cid, mid);
+        salvarEstado();
+        mostrarToast('Missão cumprida. Avançando na sequência.');
+        renderMissoes();
+        renderHUD();
+      }
+    };
+  });
+  document.querySelectorAll('[data-cronoir]').forEach(btn=>{
+    btn.onclick = ()=>{ CRONO_MATERIA_PRESELECT = btn.dataset.cronoir; irPara('crono'); };
+  });
+}
+
+/* ===================== RENDER: EDITAL ===================== */
+let EDITAL_TAB = null;
+function renderEdital(){
+  const cid = STATE.concurso;
+  const con = CONCURSOS[cid];
+  const materias = Object.keys(con.materias);
+  if(!EDITAL_TAB || !materias.includes(EDITAL_TAB)) EDITAL_TAB = materias[0];
+
+  let html = `
+    <div class="section-title"><div class="bar"></div><h2>Edital Verticalizado</h2></div>
+    <div class="edital-header">
+      <div class="en">${con.nome}</div>
+      <div class="es">Nota de corte: <b style="color:var(--gold-2)">${con.corte}%</b> &nbsp;·&nbsp; Meta diária sugerida: <b style="color:var(--gold-2)">${con.meta} questões</b></div>
+    </div>
+    <div class="tabs-materia">
+      ${materias.map(mid=>`<div class="tab-materia ${mid===EDITAL_TAB?'active':''}" data-mat="${mid}">${con.materias[mid].nome}</div>`).join('')}
+    </div>
+  `;
+
+  materias.forEach(mid=>{
+    if(mid!==EDITAL_TAB) return;
+    const mat = con.materias[mid];
+    const prontos = proximoTopicoIndex(cid, mid);
+    html += `<div class="materia-block"><h3>${mat.nome} <span class="pct">${prontos}/${mat.topicos.length} tópicos</span></h3>`;
+    mat.topicos.forEach((t, i)=>{
+      const feito = i < prontos;
+      html += `<div class="topico-item">
+        <span class="topico-num">${String(i+1).padStart(2,'0')}</span>
+        <span class="topico-check ${feito?'on':''}"></span>
+        <span class="topico-nome ${feito?'done':''}">${t}</span>
+      </div>`;
+    });
+    html += `</div>`;
+  });
+
+  document.getElementById('app').innerHTML = html;
+  document.querySelectorAll('.tab-materia').forEach(el=>{
+    el.onclick = ()=>{ EDITAL_TAB = el.dataset.mat; renderEdital(); };
+  });
+}
+
+/* ===================== RENDER: CRONÔMETRO ===================== */
+let CRONO_MATERIA_PRESELECT = null;
+let cronoInterval = null;
+function formatarTempo(seg){
+  const h = String(Math.floor(seg/3600)).padStart(2,'0');
+  const m = String(Math.floor((seg%3600)/60)).padStart(2,'0');
+  const s = String(Math.floor(seg%60)).padStart(2,'0');
+  return `${h}:${m}:${s}`;
+}
+function segundosCronoAtual(){
+  let acumulado = STATE.crono.acumulado||0;
+  if(STATE.crono.rodando && STATE.crono.inicio){
+    acumulado += Math.floor((Date.now()-STATE.crono.inicio)/1000);
+  }
+  return acumulado;
+}
+function renderCrono(){
+  const cid = STATE.concurso;
+  const materias = Object.keys(CONCURSOS[cid].materias);
+  const selecionada = STATE.crono.materia || CRONO_MATERIA_PRESELECT || materias[0];
+
+  const totalHoje = STATE.logsEstudo.filter(l=>l.data===hojeStr()).reduce((s,l)=>s+l.minutos,0);
+
+  let html = `
+    <div class="section-title"><div class="bar"></div><h2>Cronômetro de Estudo</h2></div>
+    <select class="crono-select" id="cronoMateriaSel" ${STATE.crono.rodando?'disabled':''}>
+      ${materias.map(mid=>`<option value="${mid}" ${mid===selecionada?'selected':''}>${CONCURSOS[cid].materias[mid].nome}</option>`).join('')}
+    </select>
+    <div class="crono-wrap">
+      <svg class="crono-svg" viewBox="0 0 220 220">
+        <circle cx="110" cy="110" r="95" fill="none" stroke="#242a19" stroke-width="10"/>
+        <circle id="cronoRing" cx="110" cy="110" r="95" fill="none" stroke="#c9a227" stroke-width="10" stroke-linecap="round"
+          stroke-dasharray="597" stroke-dashoffset="597" transform="rotate(-90 110 110)"/>
+        <text x="110" y="105" text-anchor="middle" class="crono-time mono" id="cronoTexto" style="font-size:26px">00:00:00</text>
+        <text x="110" y="128" text-anchor="middle" fill="#9aa085" style="font-size:10px;font-family:'Oswald'">EM SERVIÇO</text>
+      </svg>
+      <div class="row" style="margin-top:14px">
+        <button class="btn primary" id="cronoBtnIniciar" style="${STATE.crono.rodando?'display:none':''}">Iniciar</button>
+        <button class="btn danger" id="cronoBtnParar" style="${!STATE.crono.rodando?'display:none':''}">Encerrar e registrar</button>
+      </div>
+    </div>
+    <div class="stats-grid" style="grid-template-columns:1fr 1fr">
+      <div class="stat-box"><div class="sv">${totalHoje}</div><div class="sl">min hoje</div></div>
+      <div class="stat-box"><div class="sv">${STATE.logsEstudo.length}</div><div class="sl">sessões registradas</div></div>
+    </div>
+    <div class="section-title"><div class="bar"></div><h2>Histórico Recente</h2></div>
+    <div id="logsEstudoList">
+      ${STATE.logsEstudo.slice().reverse().slice(0,12).map(l=>`
+        <div class="log-item"><span class="lm">${l.materiaNome}</span><span class="ld">${l.data} · ${l.minutos} min</span></div>
+      `).join('') || '<div class="subtle">Nenhuma sessão registrada ainda.</div>'}
+    </div>
+  `;
+  document.getElementById('app').innerHTML = html;
+
+  document.getElementById('cronoMateriaSel').onchange = (e)=>{ STATE.crono.materia = e.target.value; salvarEstado(); };
+
+  document.getElementById('cronoBtnIniciar').onclick = ()=>{
+    STATE.crono.materia = document.getElementById('cronoMateriaSel').value;
+    STATE.crono.rodando = true;
+    STATE.crono.inicio = Date.now();
+    salvarEstado();
+    mostrarToast('Cronômetro iniciado. Sem desculpas até o sinal.');
+    renderCrono();
+    iniciarLoopCrono();
+  };
+  document.getElementById('cronoBtnParar').onclick = ()=>{
+    const seg = segundosCronoAtual();
+    const min = Math.max(1, Math.round(seg/60));
+    const mid = STATE.crono.materia;
+    const con = CONCURSOS[cid].materias[mid];
+    STATE.logsEstudo.push({data:hojeStr(), materia:mid, materiaNome:con?con.nome:mid, minutos:min});
+    STATE.crono = {rodando:false, materia:null, inicio:null, acumulado:0};
+    salvarEstado();
+    clearInterval(cronoInterval);
+    mostrarToast(`Sessão registrada: ${min} minutos.`);
+    renderCrono();
+  };
+
+  atualizarMostradorCrono();
+  if(STATE.crono.rodando) iniciarLoopCrono();
+}
+function atualizarMostradorCrono(){
+  const seg = segundosCronoAtual();
+  const txt = document.getElementById('cronoTexto');
+  const ring = document.getElementById('cronoRing');
+  if(!txt||!ring) return;
+  txt.textContent = formatarTempo(seg);
+  const ciclo = 3600; // referência visual de 1h por volta
+  const frac = (seg % ciclo)/ciclo;
+  const circ = 597;
+  ring.setAttribute('stroke-dashoffset', String(circ - circ*frac));
+}
+function iniciarLoopCrono(){
+  clearInterval(cronoInterval);
+  cronoInterval = setInterval(()=>{
+    if(VIEW_ATUAL==='crono') atualizarMostradorCrono();
+  }, 1000);
+}
+
+/* ===================== RENDER: QUESTÕES ===================== */
+function renderQuestoes(){
+  const cid = STATE.concurso;
+  const materias = Object.keys(CONCURSOS[cid].materias);
+
+  const geral = totalQuestoes();
+  const acertosG = totalAcertos();
+  const errosG = geral-acertosG;
+  const pctG = geral? Math.round(acertosG/geral*100):0;
+
+  const porMateria = {};
+  STATE.logsQuestoes.forEach(l=>{
+    porMateria[l.materia] = porMateria[l.materia]||{nome:l.materiaNome, total:0, acertos:0};
+    porMateria[l.materia].total += Number(l.total);
+    porMateria[l.materia].acertos += Number(l.acertos);
+  });
+
+  let html = `
+    <div class="section-title"><div class="bar"></div><h2>Registrar Questões</h2></div>
+    <div class="card">
+      <div class="form-grid full">
+        <div>
+          <label>Matéria</label>
+          <select class="field" id="qMateria">${materias.map(mid=>`<option value="${mid}">${CONCURSOS[cid].materias[mid].nome}</option>`).join('')}</select>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div><label>Questões feitas</label><input type="number" min="1" id="qTotal" placeholder="ex: 10"></div>
+        <div><label>Acertos</label><input type="number" min="0" id="qAcertos" placeholder="ex: 7"></div>
+      </div>
+      <button class="btn primary full" id="qSalvar">Lançar no painel</button>
+    </div>
+
+    <div class="section-title"><div class="bar"></div><h2>Painel Geral</h2></div>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="sv">${geral}</div><div class="sl">Feitas</div></div>
+      <div class="stat-box ok"><div class="sv">${acertosG}</div><div class="sl">Acertos</div></div>
+      <div class="stat-box bad"><div class="sv">${errosG}</div><div class="sl">Erros</div></div>
+    </div>
+    <div class="subtle" style="text-align:center;margin-bottom:10px">Aproveitamento geral: <b style="color:var(--gold-2)">${pctG}%</b></div>
+
+    <div class="section-title"><div class="bar"></div><h2>Desempenho por Matéria</h2></div>
+    <table class="tbl">
+      <tr><th>Matéria</th><th>Feitas</th><th>Acertos</th><th>Erros</th><th>%</th></tr>
+      ${Object.values(porMateria).map(m=>`
+        <tr><td>${m.nome}</td><td>${m.total}</td><td style="color:#7dbb5c">${m.acertos}</td><td style="color:var(--red-2)">${m.total-m.acertos}</td><td>${m.total?Math.round(m.acertos/m.total*100):0}%</td></tr>
+      `).join('') || `<tr><td colspan="5" class="subtle">Nenhum registro ainda.</td></tr>`}
+    </table>
+  `;
+  document.getElementById('app').innerHTML = html;
+
+  document.getElementById('qSalvar').onclick = ()=>{
+    const mid = document.getElementById('qMateria').value;
+    const total = Number(document.getElementById('qTotal').value);
+    const acertos = Number(document.getElementById('qAcertos').value);
+    if(!total || total<=0){ mostrarToast('Informe a quantidade de questões feitas.'); return; }
+    if(acertos>total){ mostrarToast('Acertos não pode ser maior que o total.'); return; }
+    const con = CONCURSOS[cid].materias[mid];
+    STATE.logsQuestoes.push({data:hojeStr(), materia:mid, materiaNome:con.nome, total, acertos:acertos||0});
+    salvarEstado();
+    mostrarToast('Questões lançadas. O painel foi atualizado.');
+    renderQuestoes();
+    renderHUD();
+  };
+}
+
+/* ===================== RENDER: RANKING ===================== */
+function renderRanking(){
+  const {atual} = patenteAtual();
+  const q = totalQuestoes();
+  let html = `
+    <div class="section-title"><div class="bar"></div><h2>Escala de Patentes</h2></div>
+    <div class="subtle" style="margin-bottom:12px">Sua patente sobe conforme o total de questões respondidas e lançadas no painel de Questões. Total atual: <b style="color:var(--gold-2)">${q}</b>.</div>
+  `;
+  RANKS.forEach((r, i)=>{
+    const reached = q>=r.min;
+    const isCurrent = r.nome===atual.nome;
+    html += `
+      <div class="rank-item ${isCurrent?'current':''} ${reached?'reached':''}">
+        ${svgInsignia(i)}
+        <div class="rank-name rn">${r.nome}</div>
+        <div class="rank-q">${r.min} q</div>
+      </div>`;
+  });
+  document.getElementById('app').innerHTML = html;
+}
+
+/* ===================== RENDER: PAINEL / GRÁFICOS ===================== */
+let chartMaterias=null, chartAcertos=null;
+function renderPainel(){
+  document.getElementById('app').innerHTML = `
+    <div class="section-title"><div class="bar"></div><h2>Painel Didático</h2></div>
+    <div class="chart-card"><h3>Minutos de estudo por matéria</h3><canvas id="chartMaterias" height="220"></canvas></div>
+    <div class="chart-card"><h3>Acertos vs. Erros (geral)</h3><canvas id="chartAcertos" height="220"></canvas></div>
+  `;
+
+  const porMateriaMin = {};
+  STATE.logsEstudo.forEach(l=>{ porMateriaMin[l.materiaNome]=(porMateriaMin[l.materiaNome]||0)+l.minutos; });
+  const labelsM = Object.keys(porMateriaMin);
+  const dataM = Object.values(porMateriaMin);
+
+  const acertosG = totalAcertos();
+  const errosG = totalQuestoes()-acertosG;
+
+  if(chartMaterias) chartMaterias.destroy();
+  if(chartAcertos) chartAcertos.destroy();
+
+  const ctx1 = document.getElementById('chartMaterias').getContext('2d');
+  chartMaterias = new Chart(ctx1, {
+    type:'bar',
+    data:{ labels: labelsM.length?labelsM:['Sem dados'], datasets:[{ data: dataM.length?dataM:[0], backgroundColor:'#c9a227', borderRadius:3 }]},
+    options:{ plugins:{legend:{display:false}}, scales:{
+      x:{ticks:{color:'#9aa085',font:{size:10}}, grid:{color:'#242a19'}},
+      y:{ticks:{color:'#9aa085',font:{size:10}}, grid:{color:'#242a19'}}
+    }}
+  });
+
+  const ctx2 = document.getElementById('chartAcertos').getContext('2d');
+  chartAcertos = new Chart(ctx2, {
+    type:'doughnut',
+    data:{ labels:['Acertos','Erros'], datasets:[{ data:[acertosG, errosG<0?0:errosG], backgroundColor:['#4c7a30','#9a2323'] }]},
+    options:{ plugins:{legend:{labels:{color:'#eae6d6', font:{size:11}}}} }
+  });
+}
+
+/* ===================== ROTEADOR ===================== */
+function render(){
+  renderHUD();
+  if(VIEW_ATUAL==='missoes') renderMissoes();
+  else if(VIEW_ATUAL==='edital') renderEdital();
+  else if(VIEW_ATUAL==='crono') renderCrono();
+  else if(VIEW_ATUAL==='questoes') renderQuestoes();
+  else if(VIEW_ATUAL==='ranking') renderRanking();
+  else if(VIEW_ATUAL==='painel') renderPainel();
+}
+
+(async function init(){
+  await carregarEstado();
+  document.querySelector('.nav-item[data-view="missoes"]').classList.add('active');
+  render();
+})();
+</script>
+</body>
+</html>

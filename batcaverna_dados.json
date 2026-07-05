@@ -1,0 +1,197 @@
+{
+  "quartel_general": {
+    "codinome_operacao": "BATCAVERNA — MEDRADO v1",
+    "lema": "Disciplina hoje. Fardamento amanhã.",
+    "versao": "1.0.0",
+    "data_de_criacao": "2026-07-05"
+  },
+
+  "escala_de_patentes": {
+    "descricao": "Progressão hierárquica conquistada pelo total de questões respondidas e lançadas no painel de questões.",
+    "unidade": "questões acumuladas",
+    "postos": [
+      { "patente": "Recruta",            "questoes_min": 0     },
+      { "patente": "Soldado",            "questoes_min": 25    },
+      { "patente": "Cabo",               "questoes_min": 100   },
+      { "patente": "Terceiro-Sargento",  "questoes_min": 500   },
+      { "patente": "Segundo-Sargento",   "questoes_min": 1100  },
+      { "patente": "Primeiro-Sargento",  "questoes_min": 1600  },
+      { "patente": "Subtenente",         "questoes_min": 2200  },
+      { "patente": "Aspirante",          "questoes_min": 3600  },
+      { "patente": "Tenente",            "questoes_min": 4200  },
+      { "patente": "Capitão",            "questoes_min": 5000  },
+      { "patente": "Major",              "questoes_min": 6700  },
+      { "patente": "Tenente-Coronel",    "questoes_min": 8500  },
+      { "patente": "Coronel",            "questoes_min": 12600 },
+      { "patente": "General de Divisão", "questoes_min": 17000 }
+    ]
+  },
+
+  "editais_de_guerra": {
+
+    "soldado_pmba": {
+      "nome_da_operacao": "Soldado PMBA",
+      "nota_de_corte_percentual": 75,
+      "meta_diaria_questoes": 20,
+      "frentes_de_batalha": {
+        "portugues": {
+          "tempo_minimo_por_missao_min": 30,
+          "topicos": ["Interpretação de Texto","Tipologia Textual","Ortografia Oficial","Coesão Textual","Tempos e Modos Verbais","Sintaxe (Coordenação/Subordinação)","Concordância","Regência","Crase","Colocação Pronominal"]
+        },
+        "raciocinio_logico_matematico": {
+          "tempo_minimo_por_missao_min": 45,
+          "topicos": ["Lógica de Argumentação","Proposições","Tabelas-Verdade","Equivalências e Negações","Conjuntos","Análise Combinatória","Probabilidade"]
+        },
+        "direito_constitucional": {
+          "tempo_minimo_por_missao_min": 40,
+          "topicos": ["Princípios Fundamentais","Artigo 5º — Direitos Individuais","Direitos Sociais e Nacionalidade","Organização do Estado","Administração Pública","Artigo 144 — Segurança Pública"]
+        },
+        "historia_do_brasil": {
+          "tempo_minimo_por_missao_min": 30,
+          "topicos": ["Brasil Colônia: Descobrimento (1500)","Administração Colonial e Ciclo do Açúcar","União Ibérica e Invasões Estrangeiras","Mineração e Século XVIII","Independência do Brasil (1822)","Primeiro Reinado","Período Regencial","Segundo Reinado","República Velha","Era Vargas","República Populista","Ditadura Militar (1964-1985)","Nova República"]
+        },
+        "geografia_do_brasil": {
+          "tempo_minimo_por_missao_min": 30,
+          "topicos": ["Relevo Brasileiro","Clima do Brasil","Hidrografia","Vegetação e Biomas","População e Demografia","Urbanização","Regiões Brasileiras","Economia e Agropecuária","Geopolítica e Fronteiras"]
+        },
+        "informatica": {
+          "tempo_minimo_por_missao_min": 30,
+          "topicos": ["Hardware e Software","Sistema Operacional Windows","Editor de Texto (Word)","Planilhas (Excel)","Internet e Navegadores","Segurança da Informação","Redes de Computadores"]
+        },
+        "direito_administrativo": {
+          "tempo_minimo_por_missao_min": 40,
+          "topicos": ["Conceitos e Princípios","Atos Administrativos","Poderes Administrativos","Organização Administrativa","Licitações","Servidores Públicos","Responsabilidade Civil do Estado"]
+        },
+        "direito_penal": {
+          "tempo_minimo_por_missao_min": 40,
+          "topicos": ["Teoria Geral do Crime","Tipicidade, Ilicitude e Culpabilidade","Crimes contra a Pessoa","Crimes contra o Patrimônio","Crimes contra a Administração Pública","Aplicação da Pena"]
+        },
+        "direitos_humanos": {
+          "tempo_minimo_por_missao_min": 25,
+          "topicos": ["Declaração Universal dos Direitos Humanos","Direitos Humanos e Atuação Policial","Uso Progressivo da Força","Sistema Interamericano de Direitos Humanos"]
+        },
+        "igualdade_racial_e_genero": {
+          "tempo_minimo_por_missao_min": 25,
+          "topicos": ["Estatuto da Igualdade Racial","Lei Maria da Penha","Feminicídio e Violência de Gênero","Políticas de Diversidade e Inclusão"]
+        },
+        "direito_penal_militar": {
+          "tempo_minimo_por_missao_min": 35,
+          "topicos": ["Conceito de Crime Militar","Crimes contra a Autoridade e Disciplina Militar","Crimes contra o Serviço Militar","Crimes contra o Dever Militar"]
+        }
+      }
+    },
+
+    "cfo_pmba": {
+      "nome_da_operacao": "CFO PMBA",
+      "nota_de_corte_percentual": 80,
+      "meta_diaria_questoes": 30,
+      "frentes_de_batalha": {
+        "direito_constitucional_avancado": {
+          "tempo_minimo_por_missao_min": 45,
+          "topicos": ["Teoria da Constituição","Poder Constituinte","Direitos e Garantias Fundamentais","Remédios Constitucionais","Organização dos Poderes","Controle de Constitucionalidade","Segurança Pública (Art. 144)","Defesa do Estado e Instituições Democráticas"]
+        },
+        "direito_administrativo": {
+          "tempo_minimo_por_missao_min": 45,
+          "topicos": ["Princípios da Administração Pública","Atos Administrativos","Poderes Administrativos","Nova Lei de Licitações (14.133/21)","Contratos Administrativos","Servidores Públicos","Responsabilidade Civil do Estado","Controle da Administração"]
+        },
+        "direito_penal": {
+          "tempo_minimo_por_missao_min": 40,
+          "topicos": ["Teoria do Crime","Tipicidade, Ilicitude e Culpabilidade","Crimes contra a Pessoa","Crimes contra o Patrimônio","Crimes contra a Administração Pública","Penas e sua Aplicação"]
+        },
+        "direito_processual_penal": {
+          "tempo_minimo_por_missao_min": 40,
+          "topicos": ["Inquérito Policial","Ação Penal","Prisão e Liberdade Provisória","Teoria Geral da Prova","Sistema de Recursos"]
+        },
+        "direito_penal_militar": {
+          "tempo_minimo_por_missao_min": 35,
+          "topicos": ["Crime Militar — Conceito e Classificação","Crimes contra a Autoridade e Disciplina Militar","Crimes contra o Serviço Militar"]
+        },
+        "direito_processual_penal_militar": {
+          "tempo_minimo_por_missao_min": 35,
+          "topicos": ["Inquérito Policial Militar (IPM)","Processo Judiciário Militar","Recursos na Justiça Militar"]
+        },
+        "direitos_humanos": {
+          "tempo_minimo_por_missao_min": 30,
+          "topicos": ["Declaração Universal dos Direitos Humanos","Sistema Interamericano de Direitos Humanos","Uso da Força e Direitos Humanos","Proteção de Grupos Vulneráveis"]
+        },
+        "legislacao_institucional_da_bahia": {
+          "tempo_minimo_por_missao_min": 35,
+          "topicos": ["Lei 7.990/01 — Estatuto dos Policiais e Bombeiros Militares da Bahia","Lei 13.201/14 — Organização Básica da PMBA"]
+        }
+      }
+    },
+
+    "espcex": {
+      "nome_da_operacao": "EsPCEx",
+      "nota_de_corte_percentual": 80,
+      "meta_diaria_questoes": 25,
+      "frentes_de_batalha": {
+        "matematica_1": { "tempo_minimo_por_missao_min": 50, "topicos": ["Conjuntos Numéricos","Funções (Afim, Quadrática, Exponencial, Log)","Equações e Inequações","Logaritmos","Progressões (PA/PG)","Polinômios"] },
+        "matematica_2": { "tempo_minimo_por_missao_min": 50, "topicos": ["Geometria Plana","Geometria Espacial","Trigonometria no Triângulo","Trigonometria — Ciclo e Funções"] },
+        "matematica_3": { "tempo_minimo_por_missao_min": 50, "topicos": ["Análise Combinatória","Probabilidade","Matrizes e Determinantes","Sistemas Lineares","Geometria Analítica"] },
+        "fisica": { "tempo_minimo_por_missao_min": 45, "topicos": ["Mecânica — Cinemática","Mecânica — Dinâmica e Estática","Termologia","Óptica Geométrica","Ondulatória","Eletricidade"] },
+        "quimica": { "tempo_minimo_por_missao_min": 40, "topicos": ["Química Geral e Estrutura Atômica","Físico-Química (Termoquímica, Cinética, Equilíbrio)","Química Orgânica"] },
+        "portugues_e_literatura": { "tempo_minimo_por_missao_min": 35, "topicos": ["Interpretação de Texto","Gramática Normativa","Escolas Literárias Brasileiras"] },
+        "historia": { "tempo_minimo_por_missao_min": 35, "topicos": ["História Geral","História do Brasil"] },
+        "geografia": { "tempo_minimo_por_missao_min": 35, "topicos": ["Geografia Geral","Geografia do Brasil"] },
+        "ingles": { "tempo_minimo_por_missao_min": 30, "topicos": ["Gramática Básica","Interpretação de Texto em Inglês"] }
+      }
+    },
+
+    "esa": {
+      "nome_da_operacao": "ESA",
+      "nota_de_corte_percentual": 75,
+      "meta_diaria_questoes": 20,
+      "frentes_de_batalha": {
+        "matematica": { "tempo_minimo_por_missao_min": 40, "topicos": ["Conjuntos Numéricos","Funções","Geometria Plana e Espacial","Trigonometria","Estatística Básica"] },
+        "portugues_gramatical": { "tempo_minimo_por_missao_min": 30, "topicos": ["Ortografia","Morfologia (Classes de Palavras)","Sintaxe","Interpretação de Texto","Redação Oficial"] },
+        "historia_do_brasil": { "tempo_minimo_por_missao_min": 30, "topicos": ["Brasil Colônia","Brasil Império","Brasil República"] },
+        "geografia": { "tempo_minimo_por_missao_min": 30, "topicos": ["Geografia do Brasil","Geopolítica"] },
+        "ingles": { "tempo_minimo_por_missao_min": 25, "topicos": ["Gramática Básica","Interpretação de Texto"] },
+        "redacao": { "tempo_minimo_por_missao_min": 35, "topicos": ["Estrutura Dissertativa-Argumentativa","Coesão e Coerência Textual"] }
+      }
+    }
+  },
+
+  "regras_de_missoes_diarias": {
+    "quantidade_de_missoes_por_dia": 4,
+    "regra_de_composicao": "cada missão deve pertencer a uma matéria diferente das outras 3 do mesmo dia",
+    "regra_de_progressao": "ao cumprir uma missão, avança-se automaticamente para o próximo tópico da mesma matéria, nunca pulando assuntos do edital",
+    "meta_padrao_de_questoes_por_assunto": 50,
+    "ajuste_de_meta": {
+      "assunto_dificil": "aumentar a meta de questões acima de 50",
+      "assunto_facil": "reduzir a meta de questões abaixo de 50",
+      "observacao": "o valor de 50 é o padrão-base; o próprio recruta ajusta conforme a dificuldade sentida em cada assunto"
+    }
+  },
+
+  "tom_de_cobranca": {
+    "estilo": "intenso, direto, sem tom acolhedor de recompensa fácil",
+    "frases_de_pressao": [
+      "Enquanto você hesita, alguém já terminou a lista de exercícios. Levante e estude.",
+      "Aprovação não é sorte. É disciplina repetida todos os dias sem desculpa.",
+      "Cada questão que você não faz hoje é uma vaga que você entrega de bandeja.",
+      "Ninguém vai lembrar do dia que você descansou. Vão lembrar do resultado.",
+      "O edital não perdoa quem estudou 'quando desse tempo'.",
+      "Sua concorrência está estudando agora. E você, o que está fazendo?",
+      "Fardar não é sobre força física. É sobre quem foi disciplinado o suficiente para chegar até aqui.",
+      "Fraco é quem sabe o que precisa fazer e não faz. Não seja fraco."
+    ]
+  },
+
+  "identidade_visual": {
+    "paleta": {
+      "fundo": "#0f1109",
+      "painel": "#1a1e14",
+      "dourado_patente": "#c9a227",
+      "vermelho_alerta": "#9a2323",
+      "verde_confirmacao": "#4c7a30",
+      "texto": "#eae6d6"
+    },
+    "tipografia": {
+      "titulos": "Oswald",
+      "corpo": "Inter",
+      "dados_e_cronometro": "Share Tech Mono"
+    }
+  }
+}
